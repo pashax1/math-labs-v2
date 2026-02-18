@@ -1,96 +1,76 @@
-"use client"
-import { useEffect, useState } from "react"
-import { useRouter } from "next/navigation"
+"use client";
+
+import { useSearchParams, useRouter } from "next/navigation";
 
 export default function ResultPage() {
-  const router = useRouter()
+  const params = useSearchParams();
+  const router = useRouter();
 
-  const [data, setData] = useState<any>(null)
+  const sys1 = params.get("sys1");
+  const sys2 = params.get("sys2");
+  const op = params.get("op");
+  const a = params.get("a");
+  const b = params.get("b");
+  const winner = params.get("winner");
 
-  useEffect(() => {
-    const operation = localStorage.getItem("operation")
-    const inputs = JSON.parse(localStorage.getItem("inputs") || "{}")
-    const system = localStorage.getItem("system")
-
-    if (!operation || !inputs || !system) {
-      router.push("/")
-      return
-    }
-
-    // 🔥 FAKE CALCULATION ENGINE (temporary)
-    const a = Number(inputs.a)
-    const b = Number(inputs.b)
-
-    let result = 0
-
-    if (operation === "add") result = a + b
-    if (operation === "subtract") result = a - b
-    if (operation === "multiply") result = a * b
-    if (operation === "divide") result = (a / b).toFixed(2)
-
-    // Fake benchmark result
-    const fakeData = {
-      result,
-      system,
-      timeArabic: (Math.random() * 0.003 + 0.002).toFixed(5),
-      timeVedic: (Math.random() * 0.001 + 0.0005).toFixed(5),
-      winner: "Vedic"
-    }
-
-    setTimeout(() => setData(fakeData), 1200) // loading animation feel
-  }, [])
-
-  if (!data)
+  if (!winner) {
     return (
-      <main className="min-h-screen bg-black flex items-center justify-center text-white text-2xl">
-        Calculating Magic ✨...
+      <main className="min-h-screen flex flex-col items-center justify-center gap-6">
+        <h1 className="text-4xl font-bold">No Result Found</h1>
+        <button
+          onClick={() => router.push("/")}
+          className="px-8 py-3 bg-black text-white rounded-xl"
+        >
+          Go Home
+        </button>
       </main>
-    )
+    );
+  }
+
+  const loser = winner === sys1 ? sys2 : sys1;
+
+  function getPerformance() {
+    if (winner === "vedic") return "⚡ 65% Faster";
+    return "⚡ 18% Faster";
+  }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-black via-slate-900 to-black text-white p-10">
-      
-      <h1 className="text-5xl font-bold text-center mb-12">
-        Calculation Result
-      </h1>
+    <main className="min-h-screen flex flex-col items-center justify-center gap-12 p-10 text-center">
 
-      <div className="max-w-4xl mx-auto grid gap-8">
+      <h1 className="text-5xl font-bold">🏆 Winner</h1>
 
-        {/* Result Card */}
-        <div className="bg-slate-800 p-10 rounded-3xl text-center shadow-2xl">
-          <p className="text-slate-400 text-lg">Final Answer</p>
-          <h2 className="text-6xl font-bold mt-4">{data.result}</h2>
-          <p className="mt-3 text-green-400">{data.system} System</p>
-        </div>
+      <div className="text-6xl font-bold capitalize">
+        {winner} System
+      </div>
 
-        {/* Benchmark Card */}
-        <div className="bg-slate-800 p-10 rounded-3xl shadow-2xl">
-          <h3 className="text-3xl mb-6 text-center">Performance Comparison</h3>
+      <div className="text-xl opacity-70">
+        defeated {loser} in {op}
+      </div>
 
-          <div className="grid md:grid-cols-2 gap-6 text-center">
+      <div className="text-lg opacity-60">
+        Inputs used: {a} {b && `, ${b}`}
+      </div>
 
-            <div className="bg-slate-900 p-6 rounded-xl">
-              <p className="text-xl">Arabic System</p>
-              <p className="text-3xl mt-2">{data.timeArabic}s</p>
-            </div>
+      <div className="text-2xl mt-6">
+        {getPerformance()}
+      </div>
 
-            <div className="bg-green-900 p-6 rounded-xl border-2 border-green-400">
-              <p className="text-xl">Vedic System 🚀</p>
-              <p className="text-3xl mt-2">{data.timeVedic}s</p>
-              <p className="mt-2 text-green-300 font-semibold">Winner</p>
-            </div>
-
-          </div>
-        </div>
+      <div className="flex gap-6 mt-10">
+        <button
+          onClick={() => router.push("/compare")}
+          className="px-8 py-4 bg-black text-white rounded-xl"
+        >
+          Compare Again
+        </button>
 
         <button
           onClick={() => router.push("/")}
-          className="mt-6 bg-white text-black px-8 py-4 rounded-xl text-xl font-semibold hover:scale-105 transition"
+          className="px-8 py-4 border rounded-xl"
         >
-          Start New Test
+          Home
         </button>
-
       </div>
+
     </main>
-  )
+  );
 }

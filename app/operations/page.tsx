@@ -1,6 +1,7 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+
 
 const operations = [
   { name: "Addition", icon: "➕" },
@@ -13,10 +14,14 @@ const operations = [
 
 export default function OperationsPage() {
   const router = useRouter();
+  const params = useSearchParams();
+const sys1 = params.get("sys1");
+const sys2 = params.get("sys2");
+
 
   function selectOperation(op: string) {
     localStorage.setItem("operation", op);
-    router.push("/inputs");
+    router.push(`/inputs?sys1=${sys1}&sys2=${sys2}&op=${op}`);
   }
 
   return (

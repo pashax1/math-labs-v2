@@ -46,7 +46,7 @@ export default function ComparePage() {
          
           <button
   onClick={() => {
-    router.push("/operations");
+    router.push(`/operations?sys1=${selected[0]}&sys2=${selected[1]}`);
   }}
   className="px-10 py-4 bg-white text-black rounded-full text-xl font-bold"
 >
